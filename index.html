@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>unitup.my: UI/UX audit and proposed fixes (2 Dec 2026)</title>
+<style>
+  :root{--ink:#0b2b44;--soft:#41545f;--teal:#0b7564;--aqua:#12cbb6;--bg:#f6f4ef;--card:#fff;--line:#dcd8cf;--red:#b42318;--amber:#9a5b00}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--soft);background:var(--bg)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header.top{background:var(--ink);color:#dfe9ef;padding:48px 0 40px}
+  header.top h1{color:#fff;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 12px}
+  header.top p{margin:0;max-width:760px}
+  .meta{font-size:14px;opacity:.8;margin-top:14px!important}
+  h2{color:var(--ink);font-size:28px;line-height:1.2;margin:56px 0 8px}
+  h3{color:var(--ink);font-size:20px;line-height:1.3;margin:0 0 6px}
+  .lead{max-width:760px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:20px 0}
+  .tile{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+  .tile b{color:var(--ink)}
+  .issue{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);padding:22px 24px;margin:18px 0}
+  .issue.p2{border-left-color:var(--amber)}
+  .issue.p3{border-left-color:#6b7f8a}
+  .tag{display:inline-block;font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:5px 8px;margin-right:8px;vertical-align:2px}
+  .tag.p1{background:#fde7e4;color:var(--red)} .tag.p2{background:#fdf0d9;color:var(--amber)} .tag.p3{background:#e8edf0;color:#3f525c}
+  .eff{font-size:13px;color:#6b7f8a;margin-left:6px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .two.narrow{grid-template-columns:repeat(2,minmax(0,300px))}
+  figure{margin:0}
+  figure img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+  figcaption{font-size:13px;margin-top:6px}
+  figcaption b.b{color:var(--red)} figcaption b.a{color:var(--teal)}
+  ul.fix{margin:10px 0 0;padding-left:20px} ul.fix li{margin:4px 0}
+  .why{font-size:15px}
+  code{font:13px ui-monospace,Menlo,monospace;background:#eef1ef;padding:1px 5px}
+  pre{background:#0b2b44;color:#d9f2ee;padding:18px;overflow:auto;font:12.5px/1.5 ui-monospace,Menlo,monospace}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:15px;margin-top:12px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#eef1ef;color:var(--ink)}
+  .ok{color:var(--teal);font-weight:700}
+  details{margin-top:16px} summary{cursor:pointer;color:var(--ink);font-weight:600}
+  footer{padding:48px 0 64px;font-size:14px}
+  @media(max-width:720px){.two,.two.narrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>unitup.my: UI/UX audit and proposed fixes</h1>
+    <p>All 9 live pages (EN / 中文 / BM × home, owners, rooms) were checked on a 1440 px desktop and a 390 px phone. Every "after" picture below is the <b>live site</b> with the proposed CSS added, not a mock-up, so each fix is known to work on the current markup.</p>
+    <p class="meta">2 December 2026 · No real enquiry was sent: form tests ran with every POST request blocked.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<h2>The short version</h2>
+<p class="lead">The site is clean, honest and technically solid. It loads in under 1.5 s, shows no console errors, has no sideways scrolling, and has proper labels, alt text, a skip link and three languages. What costs enquiries is mostly <b>things covering things</b>: the consent box sits on the main button, the floating WhatsApp chip sits on form fields, and the phone header takes 15% of the screen. Behind that, the owner page asks for trust without showing much proof.</p>
+
+<div class="grid3">
+  <div class="tile"><b>1. Shrink the consent box.</b> On first visit it covers the "Start my unit assessment" button on desktop and about 31% of the phone screen.</div>
+  <div class="tile"><b>2. Swap the floating WhatsApp chip for a bottom bar.</b> Today it covers the phone, select and message fields while people type.</div>
+  <div class="tile"><b>3. Make the phone header one row.</b> 127 px → 60 px gives back about 8% of every screen.</div>
+  <div class="tile"><b>4. Make the form easy to fill in.</b> Use normal-case labels, a readable font, error messages next to the field, and placeholders that fit.</div>
+  <div class="tile"><b>5. Show the proof first.</b> Put the real before/after photos in the owner hero and add the facts an owner needs before trusting a 2025 company.</div>
+  <div class="tile"><b>6. Cut the 447 KB logo.</b> It is 42% of the owner page's weight and is shown at 84 px wide.</div>
+</div>
+
+<h2>What already works (keep it)</h2>
+<table>
+  <tr><th>Area</th><th>Finding</th></tr>
+  <tr><td>Speed</td><td><span class="ok">✓</span> Pages load in 0.7 to 1.5 s, the owner page is 1.07 MB, photos are WebP and lazy-loaded, and the two fonts total 52 KB.</td></tr>
+  <tr><td>Accessibility basics</td><td><span class="ok">✓</span> Skip link, one H1 per page, a real <code>&lt;label&gt;</code> on every input, descriptive alt text on the room photos, <code>aria-current</code> on the nav, FAQ built on <code>&lt;details&gt;</code>.</td></tr>
+  <tr><td>Languages / SEO</td><td><span class="ok">✓</span> hreflang for en-MY / zh-Hans-MY / ms-MY, localised BM URLs (<code>/ms/pengurusan-hartanah</code>), sitemap and canonical tags. The language switch keeps you on the same page.</td></tr>
+  <tr><td>Honesty</td><td><span class="ok">✓</span> "No rooms available" is stated plainly, the photos are labelled as real with the owner's permission, and the copy doesn't promise returns.</td></tr>
+  <tr><td>Privacy</td><td><span class="ok">✓</span> No tracking loads before consent, the form has a honeypot field, and the form tells people not to send IC or bank details.</td></tr>
+  <tr><td>Layout</td><td><span class="ok">✓</span> Nothing overflows sideways at 390 px. The colours and type match the brand.</td></tr>
+</table>
+
+<!-- ================= P1 ================= -->
+<h2>Priority 1: blocks enquiries</h2>
+
+<div class="issue">
+  <h3><span class="tag p1">P1</span>The consent box covers the main button on every first visit <span class="eff">· effort: 1 h</span></h3>
+  <p class="why">On desktop the 560 × 197 px box sits right on top of "Start my unit assessment". On a phone it is 258 px tall (31% of the screen) and covers the hero button on /owners and the tenant card on the home page. First-time visitors, often from ads, are exactly the people who see it.</p>
+  <div class="two narrow">
+    <figure><img src="img/before-mob-owners.jpg" alt=""><figcaption><b class="b">Now</b>: the hero button and intro text are hidden</figcaption></figure>
+    <figure><img src="img/after-mob-owners.jpg" alt=""><figcaption><b class="a">Proposed</b>: one line plus three actions, 110 px tall</figcaption></figure>
+  </div>
+  <ul class="fix">
+    <li>Show one line of text and three actions: <b>Accept</b> · <b>Necessary only</b> · <u>Settings</u>. Keep the long explanation in the Settings dialog, which is already good.</li>
+    <li>Give Accept and Necessary only <b>the same visual weight</b>. Refusing must be as easy as accepting (PDPA / GDPR-style fairness).</li>
+    <li>On desktop, make it a single bottom bar that ends before the WhatsApp chip, so neither covers the other.</li>
+    <li>Delete the leftover line "Google Analytics and Meta Pixel are not connected on this preview." It is in the server HTML of every page, so Google and anyone without JavaScript see it.</li>
+  </ul>
+</div>
+
+<div class="issue">
+  <h3><span class="tag p1">P1</span>The floating WhatsApp chip covers form fields <span class="eff">· effort: 2 h</span></h3>
+  <p class="why">The fixed chip (198 × 60 px) is shown on every page. On /rooms it covers the Phone field on a phone and the message box on desktop. On /owners it covers the occupancy dropdown. People type straight under it.</p>
+  <div class="two">
+    <figure><img src="img/desk-rooms-float.jpg" alt=""><figcaption><b class="b">Desktop /rooms</b>: the chip sits on the "Anything else" box</figcaption></figure>
+    <figure><img src="img/mob-rooms-float.jpg" alt="" style="max-width:300px"><figcaption><b class="b">Phone /rooms</b>: the chip sits on the Phone field</figcaption></figure>
+  </div>
+  <div class="two narrow">
+    <figure><img src="img/before-mob-mid.jpg" alt=""><figcaption><b class="b">Now</b>: a floating chip, with no main action while scrolling</figcaption></figure>
+    <figure><img src="img/after-mob-mid.jpg" alt=""><figcaption><b class="a">Proposed</b>: a bottom bar with the main action and a WhatsApp icon</figcaption></figure>
+  </div>
+  <ul class="fix">
+    <li>Phone: replace the chip with a full-width bottom bar: <b>Start my unit assessment</b> plus a WhatsApp icon (on /rooms: <b>Send my requirements</b> plus WhatsApp). The main action is then always one tap away on a 10,000 px page.</li>
+    <li>Hide the bar or chip while the form is on screen or an input has focus. An <code>IntersectionObserver</code> on <code>#unit-details</code> adds a <code>body.form-in-view</code> class.</li>
+    <li>Add <code>padding-bottom</code> to the page equal to the bar's height, so the footer is never covered.</li>
+  </ul>
+</div>
+
+<div class="issue">
+  <h3><span class="tag p1">P1</span>The phone header takes 127 px and stays on screen <span class="eff">· effort: 1 h</span></h3>
+  <p class="why">On a 390 px phone the sticky header wraps into two rows (logo + language pill, then the nav). That is 15% of the screen on every scroll. The language pill alone is 260 px wide for three short links.</p>
+  <div class="two narrow">
+    <figure><img src="img/before-mob-home.jpg" alt=""><figcaption><b class="b">Now</b>: a two-row header, and the consent box covers the tenant card</figcaption></figure>
+    <figure><img src="img/after-mob-home.jpg" alt=""><figcaption><b class="a">Proposed</b>: one 60 px row with an "EN ▾" language menu</figcaption></figure>
+  </div>
+  <ul class="fix">
+    <li>Use one row: logo (46 px), then For owners · Find a room, then a small <b>EN ▾</b> menu that opens 中文 / BM.</li>
+    <li>Optional: hide the header on scroll-down and show it on scroll-up.</li>
+  </ul>
+</div>
+
+<div class="issue">
+  <h3><span class="tag p1">P1</span>The form is hard to read, and its errors don't help <span class="eff">· effort: 3 h</span></h3>
+  <p class="why">Labels are letter-spaced UPPERCASE monospace, and typed text and placeholders are monospace too. Placeholders are cut off ("Building or development name a…", "Your maximum monthly budge…"). A bad phone number gets only the browser bubble "Please match the requested format.", which doesn't say what format, and it appears in the <i>browser's</i> language, so 中文 and BM visitors get English.</p>
+  <div class="two narrow">
+    <figure><img src="img/before-mob-form.jpg" alt=""><figcaption><b class="b">Now</b>: phone "123" is rejected with no visible reason, and the chip covers the dropdown</figcaption></figure>
+    <figure><img src="img/after-mob-form.jpg" alt=""><figcaption><b class="a">Proposed</b>: sentence-case labels and an inline error that says how to fix it</figcaption></figure>
+  </div>
+  <ul class="fix">
+    <li>Labels in Geist, sentence case, 15 px semibold. Inputs in Geist at 16 px (16 px also stops iOS from zooming in on focus).</li>
+    <li>Validate in JavaScript and show the message <b>under the field, in the page language</b>, e.g. "Enter a number with at least 8 digits, e.g. +60 12-345 6789" / "请输入至少 8 位数字的电话号码" / "Masukkan sekurang-kurangnya 8 digit". Set <code>aria-invalid</code> and <code>aria-describedby</code>, and move focus to the first error.</li>
+    <li>Use short placeholders: "e.g. Sunway Velocity, Cheras" and "e.g. 900".</li>
+    <li>/rooms budget: replace <code>type="number"</code> (spinner arrows; the scroll wheel changes the value) with <code>type="text" inputmode="numeric"</code> and a fixed "RM" prefix. A range dropdown (below RM600 / 600–900 / 900–1,200 / 1,200+) is even quicker on a phone.</li>
+    <li>Add <code>method="post"</code> to the form. The server HTML has no method, so a submit before JavaScript loads would put the name and phone number into the URL (<code>/owners?name=…&amp;whatsapp=…</code>), and from there into logs and analytics.</li>
+    <li>After a successful send, say what happens next and when ("We'll WhatsApp you within 1 working day"), and offer to open WhatsApp now.</li>
+  </ul>
+</div>
+
+<!-- ================= P2 ================= -->
+<h2>Priority 2: trust and clarity (owners decide here)</h2>
+
+<div class="issue p2">
+  <h3><span class="tag p2">P2</span>The owner hero has no picture; the best proof is two to three screens down <span class="eff">· effort: 2 h</span></h3>
+  <p class="why">The strongest thing UnitUp has is the real before/after of the same room. Today the right side of the hero is a text card ("Your tenant is UnitUp."), and the photos appear only after the "Why choose" section.</p>
+  <figure><img src="img/before-desk-owners.jpg" alt=""><figcaption><b class="b">Now</b>: a text card in the hero, and the consent box covers the button</figcaption></figure>
+  <figure style="margin-top:14px"><img src="img/after-desk-owners.jpg" alt=""><figcaption><b class="a">Proposed</b>: before/after in the hero, "Your tenant is UnitUp." moved into the intro line, and a slim consent bar</figcaption></figure>
+  <ul class="fix">
+    <li>Put the after photo large with the "At handover" photo inset. Better still, use a drag slider between the two.</li>
+    <li>Move "Your tenant is UnitUp." into the first line under the headline. It is the single most important fact and currently lives in a side card.</li>
+    <li>On the phone, show the photo pair right under the buttons.</li>
+  </ul>
+</div>
+
+<div class="issue p2">
+  <h3><span class="tag p2">P2</span>Owners get process but few facts <span class="eff">· effort: content first, then 2 h</span></h3>
+  <p class="why">An owner is handing a property to a company registered in 2025. The page explains the process five times over ("you rent to UnitUp" appears in the hero, the side card, "One tenancy", the "You rent to us" section and the FAQ), but it never says <b>where</b> UnitUp works, <b>how many</b> units it runs, <b>when</b> rent is paid, or <b>who</b> the team is. The key question, "How much rent will I receive?", sits in a closed FAQ and answers "we discuss after assessing".</p>
+  <ul class="fix">
+    <li>Add a facts strip under the hero, with <b>real numbers only</b>: areas covered · units under management · typical agreement length · rent paid on a fixed day each month (if true) · office address. Leave out any number you can't stand behind.</li>
+    <li>Add one owner quote, used with permission, next to the before/after, plus a team or founder photo with a name. People trust a face more than a company name.</li>
+    <li>Merge the repeated sections: fold "You rent to us. We handle the rental operation." into the hero. The owner page is 10,289 px on a phone (about 12 screens) and the form starts about 75% of the way down.</li>
+    <li>Open the two FAQs owners care about most by default ("How much rent…", "Who pays for the improvements?").</li>
+  </ul>
+</div>
+
+<div class="issue p2">
+  <h3><span class="tag p2">P2</span>The tenant path is a waitlist, but the home page labels it like a search <span class="eff">· effort: 1 h</span></h3>
+  <p class="why">The home page gives "Find a room" the same weight as the owner card, then says no rooms are available. A tenant clicking "Find a room" expects listings.</p>
+  <figure><img src="img/desk-home.jpg" alt=""><figcaption>The home page today: equal cards, but one leads to a waitlist</figcaption></figure>
+  <ul class="fix">
+    <li>Rename the tenant card and page to <b>"Join the room waitlist"</b>, with a small "0 rooms right now · we'll WhatsApp you" badge. Switch it back to "Find a room" when there are listings.</li>
+    <li>On /rooms, make "Preferred area" a list of the areas UnitUp actually operates in (plus "Other"), so the waitlist only collects demand you can serve.</li>
+    <li>If owners are the business priority, make the owner card larger or first on the phone, and the tenant card a smaller secondary link.</li>
+  </ul>
+</div>
+
+<!-- ================= P3 ================= -->
+<h2>Priority 3: polish, accessibility and speed</h2>
+
+<div class="issue p3">
+  <h3><span class="tag p3">P3</span>A 447 KB logo, preloaded on every page <span class="eff">· effort: 30 min</span></h3>
+  <p class="why"><code>/brand/unitup-logo-canonical.png</code> is 835 × 646 px and 447 KB, but it is shown at 84 × 65 px. That is 42% of the owner page's total download, and it is <code>preload</code>ed, so on a phone it competes with the headline font.</p>
+  <ul class="fix">
+    <li>Export it as SVG (about 5 KB), or as a 168 px WebP (about 8 KB) for 2× screens.</li>
+    <li>The footer shows the logo inside a cream box on navy, which looks like a sticker. Use a reversed (white + aqua) version instead.</li>
+  </ul>
+  <figure style="margin-top:12px"><img src="img/desk-footer.jpg" alt=""><figcaption>Owner footer: the logo sits in a box, and the bottom line is 8 px text at about 2.6:1 contrast</figcaption></figure>
+</div>
+
+<div class="issue p3">
+  <h3><span class="tag p3">P3</span>Text that is too small or too faint <span class="eff">· effort: 30 min</span></h3>
+  <table>
+    <tr><th>Where</th><th>Now</th><th>Target</th></tr>
+    <tr><td>Footer bottom line ("© UnitUp…", "Assess · Agree · Prepare · Manage")</td><td>8 px, white at 30% on navy ≈ 2.6:1</td><td>12 px+, at least 4.5:1 (white at 70%)</td></tr>
+    <tr><td>"FOUR PHOTOS · FINISHED ROOMS" label</td><td>8 px</td><td>12 px+</td></tr>
+    <tr><td>Inactive language links (中文, BM)</td><td>3.3:1</td><td>4.5:1</td></tr>
+    <tr><td>"RENTING TO UNITUP" eyebrow on the mint section</td><td>4.1:1 at 13 px</td><td>darken the teal to #066b62</td></tr>
+  </table>
+</div>
+
+<div class="issue p3">
+  <h3><span class="tag p3">P3</span>Small tap targets on the phone <span class="eff">· effort: 30 min</span></h3>
+  <p class="why">These are under the 44 px minimum: the section tabs (Why UnitUp / Before &amp; after / The process) are 39 px tall, the footer links 27 px, "Privacy settings" 28 px, the body WhatsApp link 30 px, and EN / 中文 / BM are 34 px wide. Give every link and button <code>min-height:44px</code> with flex centring. The header fix above removes the language-pill problem.</p>
+</div>
+
+<div class="issue p3">
+  <h3><span class="tag p3">P3</span>Consistency details <span class="eff">· effort: 1 h</span></h3>
+  <ul class="fix">
+    <li><b>Eyebrows:</b> "How can UnitUp help you?" and "Find a room" are letter-spaced lowercase monospace, while "FOR PROPERTY OWNERS · LONG-TERM RENTAL" is uppercase. Pick one style (uppercase mono, 12–13 px, 0.12em) for every page. The 中文 pages already handle this well.</li>
+    <li><b>Footers:</b> the home page and /rooms have a minimal footer, while /owners has a full one (logo, "Find out more", "Contact UnitUp"). Use one footer everywhere.</li>
+    <li><b>Arrow icons:</b> the ↗ arrow means "opens elsewhere" but is also used on in-page jumps ("Start my unit assessment ↗", "Have my unit assessed ↗"). Use ↓ or → for jumps on the same page and keep ↗ for WhatsApp.</li>
+    <li><b>Placeholder in the gallery:</b> the four finished-room photos show a flat beige box until they load. A blurred low-res preview (LQIP), or the photo's average colour, looks less empty on slow connections.</li>
+  </ul>
+  <div class="two">
+    <figure><img src="img/desk-zh-owners.jpg" alt=""><figcaption>The 中文 owner page: the Chinese type is handled well (sans for 中文, no letter-spacing)</figcaption></figure>
+    <figure><img src="img/desk-owners-gallery.jpg" alt=""><figcaption>Finished-room gallery: beige boxes until the images arrive</figcaption></figure>
+  </div>
+</div>
+
+<h2>Suggested order</h2>
+<table>
+  <tr><th>When</th><th>Do</th><th>Why first</th></tr>
+  <tr><td>Day 1</td><td>Consent bar · remove "preview" text · one-row phone header · hide the chip near forms · logo to SVG</td><td>Pure CSS / asset work. It unblocks the main button on every first visit.</td></tr>
+  <tr><td>Day 2</td><td>Form: labels, fonts, inline errors in 3 languages, budget field, <code>method="post"</code>, success message</td><td>This is where enquiries are actually lost.</td></tr>
+  <tr><td>Week 1</td><td>Before/after in the owner hero · facts strip · merge repeated sections · tenant "waitlist" wording</td><td>Needs real facts from UnitUp first (areas, units, rent timing, a quote).</td></tr>
+  <tr><td>Later</td><td>Contrast, tap sizes, eyebrow and footer consistency, gallery placeholders</td><td>Polish.</td></tr>
+</table>
+
+
+<details>
+  <summary>The CSS used for the "after" previews (a starting point for the developer)</summary>
+  <p>This was added on top of the live stylesheet to make the previews above. It uses the site's existing class names (<code>.privacy-banner</code>, <code>.site-header</code>, <code>.journey-nav</code>, <code>.language-switcher</code>, <code>.whatsapp-contact</code>, <code>.enquiry-form</code>). The <code>.fix-*</code> classes are new elements (bottom bar, inline error, hero photo) that need small JSX changes.</p>
+  <pre>/* F1 slim consent bar */
+.privacy-banner{left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;padding:12px 14px!important;border-top-width:2px!important}
+.privacy-banner h2,.privacy-banner strong{display:none!important}
+.privacy-banner p{margin:0 0 10px!important;font-size:13px!important;line-height:1.4!important}
+.privacy-banner .privacy-actions{margin-top:0!important;flex-wrap:nowrap!important;align-items:center}
+.privacy-banner .privacy-actions button{flex:1 1 auto!important;min-height:44px!important;padding:8px 10px!important}
+.privacy-banner .privacy-actions button:last-child{flex:0 0 auto!important;border:0!important;background:none!important;text-decoration:underline;padding:8px 4px!important}
+
+@media (min-width:900px){.privacy-banner{display:flex!important;align-items:center;gap:20px;left:24px!important;right:auto!important;width:min(900px,calc(100vw - 300px))!important}
+ .privacy-banner p{margin:0!important;flex:1}
+ .privacy-banner .privacy-actions{flex:0 0 auto}}
+/* F2 compact mobile header */
+@media (max-width:640px){
+ .site-header{height:60px!important;min-height:0!important;flex-wrap:nowrap!important;padding:0 14px!important;gap:10px!important;align-items:center!important}
+ .site-header .brand-logo-image{width:46px!important;height:auto!important}
+ .site-header .brand{order:0}
+ .journey-nav{order:1;border:0!important;padding:0!important;margin:0 auto 0 6px!important;gap:14px!important;width:auto!important;flex:0 1 auto!important}
+ .journey-nav a{font-size:15px!important;min-height:44px;display:inline-flex!important;align-items:center}
+ .language-switcher{order:2;padding:0 12px!important;height:40px!important;min-height:0!important;gap:0!important;display:flex!important;align-items:center;white-space:nowrap;flex:0 0 auto!important;width:auto!important}
+ .language-switcher a.active{display:inline-flex!important;align-items:center;white-space:nowrap;width:auto!important;min-width:0!important}
+ .language-switcher a:not(.active),.language-switcher span{display:none!important}
+ .language-switcher a.active::after{content:" ▾";font-size:11px}
+ .whatsapp-contact{display:none!important}
+ .fix-bar{position:fixed;left:0;right:0;bottom:0;z-index:1050;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffdf7;border-top:1px solid #d5e2e0;box-shadow:0 -6px 20px #092b3e14}
+ .fix-bar a{display:flex;align-items:center;justify-content:center;min-height:50px;font:600 16px Geist,sans-serif;text-decoration:none}
+ .fix-bar .m{flex:1;background:#12cbb6;color:#092b3e;border:1px solid #092b3e}
+ .fix-bar .w{width:54px;background:#092b3e;color:#fff}
+ .fix-bar .w svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.65px}
+}
+/* F3 readable form */
+.enquiry-form label{font-family:Geist,Arial,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-size:15px!important;font-weight:600!important}
+.enquiry-form input,.enquiry-form select,.enquiry-form textarea,.enquiry-form ::placeholder{font-family:Geist,Arial,sans-serif!important;letter-spacing:0!important;font-size:16px!important}
+.enquiry-form .mini-label{font-family:Geist,Arial,sans-serif!important;letter-spacing:.02em!important}
+.fix-err{color:#b42318;font:500 14px/1.4 Geist,sans-serif;margin:6px 0 0;text-transform:none;letter-spacing:0;display:flex;gap:6px}
+.enquiry-form input.fix-bad{border:2px solid #b42318!important;background:#fff6f5!important}
+/* F4 hero photo */
+.fix-hero{position:relative;margin:0;max-width:430px;justify-self:end;width:100%}
+.fix-hero img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.fix-hero .b{position:absolute;left:-28px;bottom:-28px;width:42%;border:4px solid #fffdf7;box-shadow:0 10px 30px #092b3e33}
+.fix-hero .b img{aspect-ratio:3/4}
+.fix-hero .t{position:absolute;top:10px;left:10px;font:600 12px Geist,sans-serif;padding:5px 9px;background:#12cbb6;color:#092b3e}
+.fix-hero .b .t{background:#092b3e;color:#fff;top:6px;left:6px;font-size:11px}
+.fix-hero figcaption{font:500 13px Geist,sans-serif;color:#41545f;margin-top:40px;padding-left:120px}</pre>
+</details>
+
+<h2>How this was checked</h2>
+<ul class="fix">
+  <li>Headless Chromium on 9 URLs from the sitemap, at 1440 × 900 desktop and 390 × 844 phone (2×, touch). Full-page and first-screen screenshots of each.</li>
+  <li>Per page: console errors, failed requests, sideways overflow, tap-target sizes, text under 14 px, WCAG contrast of every text node, heading order, image alt/size, form labels, autocomplete and inputmode, fixed or sticky elements, transfer sizes.</li>
+  <li>Interactions: consent banner and dialog, FAQ, before/after tabs, empty submit, bad phone number. Every POST was blocked, so no lead reached UnitUp.</li>
+  <li>Not covered: a real submission and its success state, the WhatsApp hand-off, the admin side, Safari and Android browsers on real devices.</li>
+</ul>
+
+</main>
+<footer class="wrap">Prepared 2 Dec 2026 · screenshots in <code>img/</code></footer>
+</body>
+</html>
