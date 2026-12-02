@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en-MY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UnitUp — immersive redesign concept (not the live site)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://unitup.my/rooms/rental-ready/dark-bedroom-main-1448.webp">
+<style>
+  :root {
+    /* Colour: taken from UnitUp's logo and its finished rooms */
+    --wall: #F3F5F2;
+    --white: #FFFFFF;
+    --ink: #0E3354;         /* logo navy */
+    --ink-deep: #0A2640;
+    --ink-soft: #3D5468;
+    --teal: #2BA593;        /* logo teal */
+    --teal-deep: #0B7564;   /* CTA fill, white text 5.6:1 */
+    --sage: #DCE6DF;
+    --oak: #C99D6B;         /* oak floor / brass key tag */
+    --oak-dark: #6E4E2C;
+    --charcoal: #1E2326;
+    --line: #C9D2CC;
+
+    --font: "Archivo", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    --step--1: 0.85rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.33rem;
+    --step-2: 1.66rem;
+    --step-3: 2.07rem;
+    --step-4: clamp(2.2rem, 4.2vw, 3.3rem);
+    --step-5: clamp(2.6rem, 6.4vw, 5.8rem);
+
+    --wrap: 1240px;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+    --head: 92px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: var(--head); }
+  body {
+    margin: 0; font-family: var(--font); font-size: var(--step-0); line-height: 1.6;
+    color: var(--ink-soft); background: var(--wall); -webkit-font-smoothing: antialiased; overflow-x: clip;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 2px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+  .display { font-stretch: 72%; font-weight: 820; color: var(--ink); line-height: .98; letter-spacing: -0.01em; margin: 0; }
+  h2.display { font-size: var(--step-4); }
+  h3 { font-stretch: 85%; font-weight: 750; color: var(--ink); font-size: var(--step-1); line-height: 1.2; margin: 0 0 .4rem; }
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 .9rem; }
+
+  .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--white); padding: .6rem 1rem; z-index: 90; }
+  .skip:focus { left: 1rem; top: 1rem; }
+
+  /* Header: fixed, with the concept notice always on top */
+  .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 60; background: rgba(243,245,242,.93); backdrop-filter: saturate(140%) blur(8px); -webkit-backdrop-filter: saturate(140%) blur(8px); border-bottom: 1px solid rgba(201,210,204,.85); }
+  .concept { background: var(--charcoal); color: #D9DED9; font-size: var(--step--1); text-align: center; padding: .3rem 1rem; line-height: 1.4; }
+  .concept strong { color: var(--white); font-weight: 650; }
+  .site-head .bar { display: flex; align-items: center; gap: 2rem; min-height: 64px; }
+  .logo img { height: 44px; width: auto; }
+  .nav { display: flex; gap: 1.75rem; margin-left: auto; font-weight: 520; color: var(--ink); }
+  .nav a { text-decoration: none; padding: .5rem 0; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; text-decoration-color: var(--teal); }
+  .langs { display: flex; gap: .25rem; font-size: var(--step--1); }
+  .langs button { font: inherit; border: 0; background: none; color: var(--ink-soft); padding: .45rem .55rem; border-radius: 6px; cursor: pointer; min-height: 40px; }
+  .langs button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+  .progress span { display: block; height: 100%; background: var(--teal); transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); }
+
+  .btn { display: inline-flex; align-items: center; gap: .6rem; justify-content: center; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; min-height: 52px; padding: 0 1.5rem; border-radius: 10px; border: 2px solid transparent; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease; }
+  .btn-primary { background: var(--teal-deep); color: var(--white); }
+  .btn-primary:hover { background: #08604F; }
+  .btn-quiet { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .btn-quiet:hover { background: var(--ink); color: var(--white); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .head-cta { min-height: 44px; padding: 0 1rem; }
+
+  /* ───────── Scene 1: the door ───────── */
+  .door { position: relative; background: var(--ink); color: #CBD8E3; }
+  .door-sticky { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; }
+  .js .door { height: 250svh; }
+  .js .door-sticky { position: sticky; top: 0; height: 100svh; }
+  .door-sticky::before { content: ""; position: absolute; inset: -10%; z-index: 0;
+    background: radial-gradient(38% 52% at 74% 58%, rgba(43,165,147,.30), transparent 70%),
+                radial-gradient(30% 40% at 12% 18%, rgba(201,157,107,.14), transparent 70%); }
+  .door-sticky::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .door-room { position: absolute; inset: 0; z-index: 1; clip-path: inset(var(--head) 0 0 55%); }
+  .door-img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 62%; will-change: transform; }
+  .door-shade { position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(to top, rgba(8,24,40,.9), rgba(8,24,40,.25) 55%, rgba(8,24,40,0) 72%),
+                linear-gradient(to right, rgba(8,24,40,.7), rgba(8,24,40,0) 58%); }
+  .door-frame { position: absolute; z-index: 2; pointer-events: none; display: none;
+    box-shadow: 0 0 0 10px var(--oak), 0 0 0 11px rgba(0,0,0,.25), 0 40px 90px rgba(0,0,0,.5); }
+  .js .door-frame { display: block; }
+  .door-cue { position: absolute; z-index: 3; display: none; transform: translateX(-50%); color: var(--white); font-size: .82rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase;
+    background: rgba(14,51,84,.72); padding: .45rem .8rem; border-radius: 999px; white-space: nowrap; pointer-events: none; }
+  .js .door-cue { display: block; }
+  .door-cue svg { width: 14px; height: 14px; vertical-align: -2px; margin-left: .3rem; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateY(4px); } }
+
+  .hero-copy { position: relative; z-index: 3; padding-top: calc(var(--head) + clamp(1.5rem, 7svh, 5rem)); padding-bottom: 3rem; }
+  .js .hero-copy { position: absolute; left: 0; right: 0; top: 0; padding-bottom: 0; }
+  .hero-copy .inner { max-width: 36rem; }
+  .hero-copy h1 { color: var(--white); font-size: var(--step-5); margin-bottom: 1.4rem; }
+  .hero-copy .lede { font-size: var(--step-1); line-height: 1.5; color: #CBD8E3; max-width: 34ch; }
+  .hero-copy .lede strong { color: var(--white); font-weight: 650; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.8rem 0 1rem; }
+  .btn-light { background: var(--teal); color: #04211B; }
+  .btn-light:hover { background: #3BC0AC; }
+  .btn-ghost { background: transparent; color: var(--white); border-color: rgba(255,255,255,.7); }
+  .btn-ghost:hover { background: var(--white); color: var(--ink); }
+  .hero-note { font-size: var(--step--1); color: #A9BBCB; margin: 0; }
+
+  .door-end { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(2rem, 9svh, 5.5rem); opacity: 0; visibility: hidden; }
+  .door-end .eyebrow { display: inline-block; color: var(--white); background: rgba(8,24,40,.6); padding: .35rem .65rem; border-radius: 6px; letter-spacing: .1em; }
+  .door-end .big { color: var(--white); font-size: clamp(2rem, 4.6vw, 4rem); max-width: 16ch; margin-bottom: 1rem; }
+  .door-end p { color: #DCE5EC; font-size: var(--step-1); max-width: 36ch; }
+  .door-end a { color: var(--white); font-weight: 650; text-underline-offset: 5px; }
+
+  /* The key tag: the deal in one object */
+  .keytag { position: absolute; z-index: 4; left: 0; top: 0; width: 15rem; transform-origin: 50% 0; will-change: transform; pointer-events: none; display: none; }
+  .js .keytag { display: block; }
+  .keytag .ring { position: relative; z-index: 2; display: block; width: 3rem; height: 3rem; margin: 0 auto -1.85rem; border-radius: 50%; border: 4px solid #4E585E;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 1px rgba(255,255,255,.55), 0 3px 6px rgba(0,0,0,.25); }
+  .keytag .tag { position: relative; background: var(--oak); color: #2A1C0E; border-radius: 16px 16px 20px 20px; padding: 2.4rem 1.35rem 1.3rem;
+    background-image: linear-gradient(160deg, rgba(255,255,255,.28), rgba(255,255,255,0) 45%);
+    box-shadow: 0 18px 34px rgba(0,0,0,.38), inset 0 0 0 1px rgba(110,78,44,.35); }
+  .keytag .tag::before { content: ""; position: absolute; left: 50%; top: .8rem; width: 1rem; height: 1rem; margin-left: -.5rem; border-radius: 50%; background: #2A1C0E; opacity: .55; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+  .keytag .k-label { font-size: .82rem; font-weight: 600; color: var(--oak-dark); margin: 0; }
+  .keytag .k-name { font-stretch: 72%; font-weight: 850; font-size: 2.6rem; line-height: 1; color: #241809; margin: .1rem 0 .55rem; }
+  .keytag .k-co { font-size: .74rem; line-height: 1.4; color: #3B2915; margin: 0; white-space: nowrap; }
+
+  /* ───────── Straight answers ───────── */
+  .answers { position: relative; background: var(--white); border-bottom: 1px solid var(--line); overflow: hidden; }
+  .bigword { position: absolute; top: clamp(1rem, 4vw, 3rem); left: 0; z-index: 0; white-space: nowrap; pointer-events: none; user-select: none;
+    font-stretch: 62%; font-weight: 900; font-size: clamp(4.5rem, 12vw, 11rem); line-height: 1; color: transparent; -webkit-text-stroke: 1.5px #E2E8E4; will-change: transform; }
+  .answers .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 2.2fr; gap: clamp(2rem, 5vw, 5rem); padding-top: clamp(8rem, 18vw, 14rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .answers-intro { position: sticky; top: calc(var(--head) + 2rem); align-self: start; }
+  .answers-intro h2 { margin-bottom: 1.25rem; }
+  .answers-intro p { color: var(--ink); }
+  .qa { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; margin: 0; }
+  .qa > div { border-top: 3px solid var(--ink); padding-top: 1rem; background: var(--white); }
+  .qa dt { font-stretch: 85%; font-weight: 750; color: var(--ink); font-size: var(--step-1); line-height: 1.25; margin-bottom: .5rem; }
+  .qa dd { margin: 0; }
+  .todo { display: inline-block; margin-top: .5rem; font-size: var(--step--1); color: #7A4B12; border: 1.5px dashed #C78A3B; background: #FFF6E8; border-radius: 6px; padding: .2rem .55rem; }
+
+  /* ───────── Scene 2: same room, scroll to compare ───────── */
+  .same { position: relative; background: var(--charcoal); color: #C9D0CC; }
+  .js .same { height: 300svh; }
+  .same-sticky { max-width: var(--wrap); margin: 0 auto; padding: calc(var(--head) + 2rem) var(--gutter) 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .js .same-sticky { position: sticky; top: 0; height: 100svh; }
+  .same .eyebrow { color: var(--teal); }
+  .same h2 { color: var(--white); margin-bottom: 1.2rem; }
+  .same-copy > p { color: #B7C0BB; }
+  .changes { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: .7rem; }
+  .changes li { display: flex; align-items: center; gap: .8rem; color: #8D9792; font-weight: 600; transition: color .3s ease; }
+  .changes li i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #4A5450; display: grid; place-items: center; transition: background-color .3s ease, border-color .3s ease; }
+  .changes li i svg { width: 14px; height: 14px; opacity: 0; transition: opacity .3s ease; }
+  .changes li.on { color: var(--white); }
+  .changes li.on i { background: var(--teal); border-color: var(--teal); color: #04211B; }
+  .changes li.on i svg { opacity: 1; }
+  .changes .wait { color: #8D9792; font-weight: 500; }
+  .same-frame { position: relative; height: min(calc(100svh - var(--head) - 5rem), 820px); aspect-ratio: 809 / 1080; border-radius: 6px; overflow: hidden; background: #111; box-shadow: 0 40px 90px rgba(0,0,0,.5); --w: 0; }
+  .same-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .same-frame .after { clip-path: inset(0 calc((1 - var(--w)) * 100%) 0 0); }
+  .same-frame .wipe { position: absolute; top: 0; bottom: 0; left: calc(var(--w) * 100%); width: 3px; margin-left: -1.5px; background: var(--white); box-shadow: 0 0 22px rgba(255,255,255,.85); opacity: var(--wo, 0); pointer-events: none; }
+  .same-frame .chip { position: absolute; top: .8rem; font-size: .8rem; font-weight: 650; padding: .28rem .65rem; border-radius: 6px; pointer-events: none; }
+  .chip-before { left: .8rem; background: rgba(30,35,38,.85); color: var(--white); opacity: calc(1 - var(--w)); }
+  .chip-after { right: .8rem; background: var(--teal-deep); color: var(--white); opacity: var(--w); }
+  .pin { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; pointer-events: none; }
+  .pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 4px rgba(43,165,147,.9), 0 4px 10px rgba(0,0,0,.4); transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+  .pin i::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); animation: ping 2s ease-out infinite; opacity: 0; }
+  .pin span { position: absolute; left: 18px; top: 0; transform: translate(-6px, -50%); opacity: 0; white-space: nowrap; font-size: .8rem; font-weight: 650; color: var(--white); background: rgba(14,51,84,.92); padding: .28rem .6rem; border-radius: 6px; transition: opacity .35s ease .1s, transform .35s ease .1s; }
+  .pin.left span { left: auto; right: 18px; transform: translate(6px, -50%); }
+  .pin.up span { left: 0; top: -18px; transform: translate(-50%, -90%); }
+  .pin.up.on span { transform: translate(-50%, -100%); }
+  .changes .wait i { display: none; }
+  .pin.on i { transform: scale(1); }
+  .pin.on i::after { opacity: 1; }
+  .pin.on span { opacity: 1; transform: translate(0, -50%); }
+  @keyframes ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+
+  /* ───────── Scene 3: rooms, sideways ───────── */
+  .gallery { position: relative; background: var(--wall); }
+  .gallery-sticky { overflow-x: auto; }
+  .js .gallery-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+  .gallery-track { position: relative; display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: calc(var(--head) + 1.5rem) var(--gutter) 1.5rem; width: max-content; will-change: transform; }
+  .g-intro { flex: 0 0 min(28rem, 78vw); padding-right: clamp(0rem, 3vw, 2rem); }
+  .g-intro h2 { margin-bottom: 1.2rem; }
+  .g-intro .hint { display: inline-flex; align-items: center; gap: .5rem; font-weight: 650; color: var(--teal-deep); }
+  .g-intro .hint svg { width: 22px; height: 22px; animation: slide 1.6s ease-in-out infinite; }
+  @keyframes slide { 50% { transform: translateX(6px); } }
+  .g-item { --gh: min(calc(100svh - var(--head) - 6rem), 700px); flex: 0 0 auto; margin: 0; height: var(--gh); width: calc((var(--gh) - 2rem) * .75); display: flex; flex-direction: column; }
+  .g-item.wide { width: calc((var(--gh) - 2rem) * 1.333); }
+  .g-img { position: relative; flex: 1; overflow: hidden; border-radius: 6px; background: #D8D2C6; }
+  .g-img img { position: absolute; top: 0; left: -9%; width: 118%; height: 100%; max-width: none; object-fit: cover; will-change: transform; }
+  .g-item figcaption { font-size: var(--step--1); margin-top: .6rem; color: var(--ink-soft); }
+  .g-item figcaption b { color: var(--ink); font-weight: 650; }
+  .g-end { flex: 0 0 min(22rem, 70vw); }
+  .g-end p { color: var(--ink); font-weight: 600; font-size: var(--step-1); line-height: 1.35; }
+
+  /* ───────── Scene 4: five steps, the key moves along ───────── */
+  .steps { position: relative; background: var(--white); border-top: 1px solid var(--line); }
+  .js .steps { height: 240svh; }
+  .steps-sticky { padding-top: calc(var(--head) + 3rem); padding-bottom: 3rem; }
+  .js .steps-sticky { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: var(--head); padding-bottom: 0; }
+  .steps h2 { margin-bottom: 3rem; max-width: 24ch; }
+  .track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; position: relative; }
+  .track::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 3px; background: var(--sage); }
+  .track-wrap { position: relative; }
+  .track-wrap .fill { position: absolute; z-index: 1; left: 0; top: 21px; height: 3px; width: 0; background: var(--ink); }
+  .track-wrap .marker { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid var(--oak); background: rgba(201,157,107,.14); display: none; z-index: 2; pointer-events: none; will-change: transform; }
+  .js .track-wrap .marker { display: block; }
+  .track-wrap .marker svg { position: absolute; right: -16px; top: -14px; width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: var(--oak); color: #241809; }
+  .track li { position: relative; transition: opacity .35s ease; }
+  .js .track li { opacity: .42; }
+  .js .track li.on { opacity: 1; }
+  .track .n { position: relative; z-index: 1; width: 44px; height: 44px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); display: grid; place-items: center; font-weight: 800; color: var(--ink); margin-bottom: 1.1rem; transition: background-color .3s ease, color .3s ease; }
+  .track li.on .n { background: var(--ink); color: var(--white); }
+  .track p { font-size: .98rem; margin: 0; }
+
+  /* ───────── Assessment form ───────── */
+  .assess { background: var(--sage); }
+  .assess .wrap { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(2rem, 5vw, 5rem); padding-top: clamp(3.5rem, 8vw, 7rem); padding-bottom: clamp(3.5rem, 8vw, 7rem); }
+  .assess-intro p { color: #34493F; }
+  .assess-intro h2 { margin-bottom: 1.25rem; }
+  .wa-card { margin-top: 2rem; padding: 1.25rem 1.25rem 1.4rem; background: var(--white); border-radius: 10px; }
+  .wa-card p { margin: 0 0 .9rem; color: var(--ink); font-weight: 600; }
+  form { background: var(--white); border-radius: 12px; padding: clamp(1.25rem, 3vw, 2.25rem); box-shadow: 0 30px 60px rgba(14,51,84,.10); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 1.25rem; }
+  .field { display: flex; flex-direction: column; gap: .35rem; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-weight: 620; color: var(--ink); font-size: .98rem; }
+  label .opt { font-weight: 400; color: var(--ink-soft); }
+  input, select, textarea { font: inherit; color: var(--ink); background: var(--white); border: 1.5px solid #9DAAA2; border-radius: 8px; min-height: 50px; padding: .6rem .8rem; }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { border-color: var(--teal-deep); outline: 3px solid rgba(11,117,100,.25); outline-offset: 0; }
+  [aria-invalid="true"] { border-color: #B42318; background: #FFF6F5; }
+  .err { display: none; color: #B42318; font-size: .9rem; font-weight: 500; }
+  [aria-invalid="true"] + .err { display: block; }
+  .hint { font-size: var(--step--1); color: var(--ink-soft); }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.5rem; }
+  .form-foot p { margin: 0; font-size: var(--step--1); flex: 1 1 260px; }
+  .sent { display: none; border-left: 4px solid var(--teal-deep); background: #E7F4F0; padding: 1rem 1.25rem; border-radius: 6px; color: var(--ink); }
+  form.is-sent .fields, form.is-sent .form-foot { display: none; }
+  form.is-sent .sent { display: block; }
+
+  .tenants .wrap { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; padding-top: 3rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line); }
+  .tenants h2 { font-size: var(--step-3); margin-bottom: .5rem; }
+  .tenants p { margin: 0; }
+
+  .site-foot .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; padding-top: 3rem; padding-bottom: 6rem; font-size: .95rem; }
+  .site-foot img { height: 40px; width: auto; margin-bottom: 1rem; }
+  .site-foot h3 { font-size: 1rem; margin-bottom: .6rem; }
+  .site-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .site-foot a { text-underline-offset: 4px; display: inline-block; padding: .3rem 0; }
+
+  .actionbar { display: none; }
+
+  /* Reveal on scroll */
+  .js [data-reveal] { opacity: 0; transform: translate3d(0, 34px, 0); transition: opacity .8s ease, transform .9s cubic-bezier(.2,.7,.2,1); transition-delay: var(--rd, 0s); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .langs { margin-left: auto; }
+    .answers .wrap, .assess .wrap { grid-template-columns: 1fr; }
+    .answers-intro { position: static; }
+    .same-sticky { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: start; gap: 1rem; padding-top: calc(var(--head) + 1.2rem); }
+    .same-copy > p { display: none; }
+    .same h2 { margin-bottom: .4rem; font-size: 1.9rem; }
+    .same .eyebrow { margin-bottom: .5rem; }
+    .changes { margin-top: .6rem; min-height: 1.8rem; }
+    .js .changes li { display: none; }
+    .js .changes li.cur { display: flex; }
+    .same-frame { height: auto; width: min(100%, calc((100svh - var(--head) - 12.5rem) * .749)); justify-self: center; }
+    .track { grid-template-columns: 1fr; gap: 1.4rem; }
+    .track::before { left: 21px; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    .track-wrap .fill { left: 21px; top: 0; width: 3px; height: 0; }
+    .track li { display: grid; grid-template-columns: 44px 1fr; gap: 0 1rem; }
+    .track .n { margin: 0; grid-row: span 2; }
+    .track h3 { margin: .45rem 0 .1rem; }
+    .steps h2 { margin-bottom: 1.8rem; }
+    .site-foot .wrap { grid-template-columns: 1fr; padding-bottom: 7rem; }
+  }
+  @media (max-width: 600px) {
+    :root { --step-1: 1.18rem; }
+    .head-cta { display: none; }
+    .logo img { height: 38px; }
+    .site-head .bar { min-height: 58px; gap: 1rem; }
+    .hero-copy h1 { font-size: 2.55rem; margin-bottom: 1rem; }
+    .hero-copy .lede { font-size: 1.06rem; }
+    .hero-ctas { margin: 1.2rem 0 .7rem; gap: .6rem; }
+    .hero-ctas .btn { flex: 1 1 100%; min-height: 48px; }
+    .hero-note { display: none; }
+    .keytag { width: 13rem; }
+    .qa { grid-template-columns: 1fr; gap: 2rem; }
+    .fields { grid-template-columns: 1fr; }
+    .g-item { --gh: min(calc(100svh - var(--head) - 7rem), 118vw); }
+    .g-item.wide { height: auto; width: 84vw; }
+    .g-item.wide .g-img { flex: none; height: 63vw; }
+    .pin span { display: none; }
+    .pin.cur i { box-shadow: 0 0 0 6px rgba(43,165,147,.95), 0 4px 10px rgba(0,0,0,.4); }
+    .track p { font-size: .94rem; }
+    .actionbar { display: flex; gap: .6rem; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55; padding: .7rem var(--gutter) calc(.7rem + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform .25s ease; }
+    .actionbar.show { transform: none; }
+    .actionbar .btn { flex: 1; min-height: 48px; padding: 0 .5rem; white-space: nowrap; font-size: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .door { height: 100svh; }
+    .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+    .door-cue svg, .g-intro .hint svg, .pin i::after { animation: none; }
+    .btn, .actionbar, .pin i, .pin span { transition: none; }
+  }
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="concept" role="note"><strong>Concept redesign.</strong> Not UnitUp's official site.</div>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="UnitUp home"><img src="https://unitup.my/brand/unitup-logo-canonical.png" alt="UnitUp"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#rooms">Our rooms</a>
+      <a href="#tenants">Find a room</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" aria-pressed="true">EN</button>
+      <button type="button" aria-pressed="false" lang="zh">中文</button>
+      <button type="button" aria-pressed="false" lang="ms">BM</button>
+    </div>
+    <a class="btn btn-primary head-cta" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+      WhatsApp us
+    </a>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+
+  <!-- Scene 1: the door opens onto a finished room -->
+  <section class="door" id="top" aria-labelledby="hero-title">
+    <div class="door-sticky">
+      <div class="door-room">
+        <img class="door-img" src="https://unitup.my/rooms/rental-ready/dark-bedroom-main-1448.webp" alt="Finished dark-accent bedroom with a made bed, white desk and chair, black feature wall and wardrobe">
+        <div class="door-shade"></div>
+      </div>
+      <div class="door-frame" aria-hidden="true"></div>
+      <div class="door-cue" aria-hidden="true">Scroll to step inside<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+
+      <div class="hero-copy wrap">
+        <div class="inner">
+          <h1 class="display" id="hero-title">Rent your unit to&nbsp;us. We run the&nbsp;rooms.</h1>
+          <p class="lede">UnitUp becomes your tenant. We prepare the unit, find the subtenants and take their calls. <strong>Your rent is set in your agreement</strong>, not by what the subtenants pay.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-light" href="#assess">Get a free unit assessment</a>
+            <a class="btn btn-ghost" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+              WhatsApp us
+            </a>
+          </div>
+          <p class="hero-note">The first assessment is free. We usually reply on WhatsApp.</p>
+        </div>
+      </div>
+
+      <div class="door-end wrap">
+        <p class="eyebrow">A room UnitUp prepared · real project photo</p>
+        <p class="display big">Your tenant: UnitUp. Your rent: set in your agreement.</p>
+        <p>We prepare the unit, find the subtenants and handle their day-to-day matters. <a href="#rooms">See one room before and after ↓</a></p>
+      </div>
+
+      <div class="keytag" aria-hidden="true">
+        <div class="ring"></div>
+        <div class="tag">
+          <p class="k-label">Your tenant</p>
+          <p class="k-name">UnitUp</p>
+          <p class="k-co">UnitUp Property Solutions Sdn. Bhd.<br>SSM 202501030680</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Straight answers -->
+  <section class="answers" aria-labelledby="answers-title">
+    <div class="bigword" aria-hidden="true">Straight answers · Straight answers ·</div>
+    <div class="wrap">
+      <div class="answers-intro" data-reveal>
+        <h2 class="display" id="answers-title">What owners ask us first.</h2>
+        <p>Rent, tenancy period, work, costs and repairs all go into one written agreement before any work starts.</p>
+      </div>
+      <dl class="qa">
+        <div data-reveal data-speed="0">
+          <dt>Who is my tenant?</dt>
+          <dd>UnitUp. You sign one tenancy agreement with us and we sublet the rooms. Day-to-day tenant matters come to us, not you.</dd>
+        </div>
+        <div data-reveal style="--rd:.12s" data-speed="-0.05">
+          <dt>How much rent do I get?</dt>
+          <dd>The amount written in your agreement, paid by UnitUp. It isn't tied to what the subtenants pay us.</dd>
+        </div>
+        <div data-reveal data-speed="0">
+          <dt>Who pays for the work?</dt>
+          <dd>We agree it item by item after the assessment and write it into the contract. Renovation isn't automatically free.</dd>
+        </div>
+        <div data-reveal style="--rd:.12s" data-speed="-0.05">
+          <dt>Do you take any unit?</dt>
+          <dd>No. We check the location, rental demand, layout and condition first.
+            <span class="todo">Content needed: list the areas you take units in</span></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Scene 2: one room, same angle, scroll to compare -->
+  <section class="same" id="rooms" aria-labelledby="same-title">
+    <div class="same-sticky">
+      <div class="same-copy">
+        <p class="eyebrow">Same room · same angle</p>
+        <h2 class="display" id="same-title">At handover, then after&nbsp;UnitUp.</h2>
+        <p>The bed frame, mattress, curtains and dressing table were already there. Scroll to see what we added.</p>
+        <ul class="changes" aria-label="What UnitUp added">
+          <li class="wait cur"><i aria-hidden="true"></i>Keep scrolling to compare</li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>Bedding and a knitted throw</li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>A breakfast tray and plants</li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>A bedside lamp</li>
+          <li><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>A woven rug</li>
+        </ul>
+      </div>
+      <div class="same-frame">
+        <img src="https://unitup.my/rooms/middle-room/before-doorway-1080.webp" alt="At handover: the existing bed frame, bare mattress, curtains and dressing table, seen from the doorway">
+        <img class="after" src="https://unitup.my/rooms/middle-room/after-doorway-1080.webp" alt="After UnitUp: the same doorway view with the bed made, a throw, a tray with plants, a bedside lamp and a rug">
+        <span class="chip chip-before">At handover</span>
+        <span class="chip chip-after">After UnitUp</span>
+        <span class="wipe" aria-hidden="true"></span>
+        <span class="pin" style="--x:50%;--y:65%" aria-hidden="true"><i></i><span>Bedding + throw</span></span>
+        <span class="pin up" style="--x:41%;--y:56%" aria-hidden="true"><i></i><span>Tray + plants</span></span>
+        <span class="pin" style="--x:13%;--y:59%" aria-hidden="true"><i></i><span>Bedside lamp</span></span>
+        <span class="pin" style="--x:58%;--y:80%" aria-hidden="true"><i></i><span>Woven rug</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 3: more rooms, moving sideways -->
+  <section class="gallery" aria-labelledby="gallery-title">
+    <div class="gallery-sticky">
+      <div class="gallery-track">
+        <div class="g-intro">
+          <h2 class="display" id="gallery-title">Rooms we've prepared.</h2>
+          <p>Real photos from UnitUp projects, used with the owners' permission.</p>
+          <p class="hint">Keep scrolling <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>
+        </div>
+        <figure class="g-item"><div class="g-img"><img loading="lazy" src="https://unitup.my/rooms/middle-room/after-main-1080.webp" alt="The middle room after preparation, with bedding, cushions, a bedside lamp, wall art and a rug beside the corner windows"></div><figcaption><b>Middle room</b> · bed, art and lamp</figcaption></figure>
+        <figure class="g-item"><div class="g-img"><img loading="lazy" src="https://unitup.my/rooms/rental-ready/sage-bedroom-front-1086.webp" alt="Finished sage-green bedroom with a single bed, bedside desk, woven chair and wall shelves"></div><figcaption><b>Sage room</b> · sleeping area</figcaption></figure>
+        <figure class="g-item wide"><div class="g-img"><img loading="lazy" src="https://unitup.my/rooms/rental-ready/dark-bedroom-main-1448.webp" alt="Finished dark-accent bedroom with a made bed, white desk and chair, black feature wall and wardrobe"></div><figcaption><b>Dark-accent room</b> · bed, desk and wardrobe</figcaption></figure>
+        <figure class="g-item"><div class="g-img"><img loading="lazy" src="https://unitup.my/rooms/rental-ready/sage-bedroom-desk-1086.webp" alt="Finished sage-green bedroom showing the desk and chair beside the made bed"></div><figcaption><b>Sage room</b> · desk and bed</figcaption></figure>
+        <figure class="g-item"><div class="g-img"><img loading="lazy" src="https://unitup.my/rooms/rental-ready/dark-bedroom-wardrobe-1086.webp" alt="Finished dark-accent bedroom showing the made bed, white desk and large black wardrobe"></div><figcaption><b>Dark-accent room</b> · wardrobe side</figcaption></figure>
+        <div class="g-end">
+          <p>Each unit is planned for rental use first, then furnished to the agreed scope.</p>
+          <a class="btn btn-primary" href="#assess">Get your unit assessed</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scene 4: five steps, the key travels along -->
+  <section class="steps" id="how" aria-labelledby="how-title">
+    <div class="steps-sticky wrap">
+      <h2 class="display" id="how-title" data-reveal>From your keys to a rented unit, in five steps.</h2>
+      <div class="track-wrap">
+      <span class="fill" aria-hidden="true"></span>
+      <span class="marker" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/></svg></span>
+      <ol class="track">
+        <li><span class="n">1</span><div><h3>Share your unit</h3><p>Send the location, its condition and when it's free.</p></div></li>
+        <li><span class="n">2</span><div><h3>We assess it</h3><p>We review the unit and the rental demand nearby.</p></div></li>
+        <li><span class="n">3</span><div><h3>Agree and sign</h3><p>Rent, period, work and repairs go into one written agreement.</p></div></li>
+        <li><span class="n">4</span><div><h3>We prepare it</h3><p>We do the agreed work and furnish the rooms.</p></div></li>
+        <li><span class="n">5</span><div><h3>We run it</h3><p>We find subtenants and handle their day-to-day matters.</p></div></li>
+      </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="assess" id="assess" aria-labelledby="assess-title">
+    <div class="wrap">
+      <div class="assess-intro" data-reveal>
+        <h2 class="display" id="assess-title">Tell us about your unit.</h2>
+        <p>The first assessment is free. Send the basics and we'll come back to you, usually on WhatsApp. Sending this doesn't commit you to anything.</p>
+        <p>Have more than one unit? Mention them all; we assess each one separately.</p>
+        <div class="wa-card">
+          <p>Rather talk first?</p>
+          <a class="btn btn-quiet" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+            WhatsApp +60 19-762 6498
+          </a>
+        </div>
+      </div>
+
+      <form id="unit-form" novalidate data-reveal style="--rd:.1s">
+        <div class="fields">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-err">
+            <span class="err" id="f-name-err">Please add your name.</span>
+          </div>
+          <div class="field">
+            <label for="f-phone">WhatsApp number</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="+60 " required aria-describedby="f-phone-err">
+            <span class="err" id="f-phone-err">Enter at least 8 digits, e.g. +60 12-345 6789.</span>
+          </div>
+          <div class="field full">
+            <label for="f-place">Property name or area</label>
+            <input id="f-place" name="place" required aria-describedby="f-place-hint f-place-err">
+            <span class="err" id="f-place-err">Please add the property name or area.</span>
+            <span class="hint" id="f-place-hint">For example, the condo name and town.</span>
+          </div>
+          <div class="field">
+            <label for="f-occ">Who's in the unit now?</label>
+            <select id="f-occ" name="occupied" required aria-describedby="f-occ-err">
+              <option value="">Choose one</option>
+              <option>It's empty</option>
+              <option>I live in it</option>
+              <option>It's rented out</option>
+              <option>Waiting for the keys</option>
+              <option>Not sure</option>
+            </select>
+            <span class="err" id="f-occ-err">Please choose one.</span>
+          </div>
+          <div class="field">
+            <label for="f-when">When is it free?</label>
+            <select id="f-when" name="available" required aria-describedby="f-when-err">
+              <option value="">Choose one</option>
+              <option>Now</option>
+              <option>Within 3 months</option>
+              <option>In more than 3 months</option>
+              <option>Not sure yet</option>
+            </select>
+            <span class="err" id="f-when-err">Please choose one.</span>
+          </div>
+          <div class="field full">
+            <label for="f-more">Rooms, size or anything else <span class="opt">(optional)</span></label>
+            <textarea id="f-more" name="notes"></textarea>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn btn-primary" type="submit">Send for assessment</button>
+          <p>We only use these details to contact you about your unit. Please don't include IC, passport or bank details.</p>
+        </div>
+        <div class="sent" role="status" aria-live="polite" tabindex="-1">
+          <strong>Sent for assessment.</strong> We'll contact you about your unit, usually on WhatsApp. (Concept page: nothing was actually sent.)
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="tenants" id="tenants" aria-labelledby="tenants-title">
+    <div class="wrap" data-reveal>
+      <div>
+        <h2 class="display" id="tenants-title">Looking for a room?</h2>
+        <p>No rooms are free right now. Tell us your area, budget and move-in date, and we'll message you when one opens.</p>
+      </div>
+      <a class="btn btn-quiet" href="https://unitup.my/rooms">Leave your room request</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <img src="https://unitup.my/brand/unitup-logo-canonical.png" alt="UnitUp">
+      <p>UnitUp Property Solutions Sdn. Bhd.<br>Registration No. 202501030680 (1632092-W)</p>
+      <span class="todo">Content needed: office address</span>
+    </div>
+    <div>
+      <h3>Owners</h3>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#rooms">Our rooms</a></li>
+        <li><a href="#assess">Free unit assessment</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul>
+        <li><a href="https://wa.me/60197626498">WhatsApp +60 19-762 6498</a></li>
+        <li><a href="mailto:info@unitup.my">info@unitup.my</a></li>
+        <li><a href="#tenants">Find a room</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<div class="actionbar" id="actionbar">
+  <a class="btn btn-primary" href="#assess">Free assessment</a>
+  <a class="btn btn-quiet" href="https://wa.me/60197626498?text=Hi%20UnitUp%2C%20I%E2%80%99d%20like%20to%20ask%20about%20renting%20my%20unit%20to%20you.">WhatsApp</a>
+</div>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const map = (v, a, b) => clamp((v - a) / (b - a));
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  let vw = 0, vh = 0, hh = 0, sy = scrollY, lastY = scrollY, vel = 0;
+  const head = $('.site-head');
+  const prog = (el) => { const r = el.getBoundingClientRect(); const tot = r.height - vh; return tot > 0 ? clamp(-r.top / tot) : (r.top < 0 ? 1 : 0); };
+  const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > -50 && r.top < vh + 50; };
+
+  /* ---------- scene 1: door ---------- */
+  const door = $('.door'), room = $('.door-room'), dimg = $('.door-img'), frame = $('.door-frame'), copy = $('.hero-copy'),
+        endc = $('.door-end'), shade = $('.door-shade'), tag = $('.keytag'), cue = $('.door-cue');
+  let D = { t: 0, l: 0, w: 0, h: 0 }, tagW = 0;
+  let ang = RM ? -7 : -32, angV = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
+  const wide = () => vw >= 900;
+
+  function layoutDoor() {
+    if (wide()) {
+      const top = hh + 34, bot = 42, avail = vh - top - bot;
+      const h = Math.min(avail, 780), w = Math.min(h * .6, vw * .3);
+      const col = vw * .55;
+      D = { t: top + (avail - h) / 2, l: col + (vw - col - w) / 2, w, h };
+    } else {
+      const cb = copy.offsetTop + copy.offsetHeight;
+      const t = Math.max(cb + 18, vh * .5), h = Math.max(vh - t - 14, 130), w = Math.min(vw * .58, h * .7);
+      D = { t, l: (vw - w) / 2, w, h };
+    }
+    tagW = tag.offsetWidth;
+  }
+
+  function drawDoor() {
+    const p = RM ? 0 : prog(door);
+    const d = ease(map(p, .07, .62));
+    const t = lerp(D.t, 0, d), l = lerp(D.l, 0, d), w = lerp(D.w, vw, d), h = lerp(D.h, vh, d);
+    const r = vw - l - w, b = vh - t - h, rad = lerp(D.w / 2, 0, d), rb = lerp(8, 0, d);
+    room.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${rad}px ${rad}px ${rb}px ${rb}px)`;
+    frame.style.cssText = `left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${rad}px ${rad}px ${rb}px ${rb}px;opacity:${1 - map(d, 0, .3)}`;
+    const s = lerp(1.32, 1.0, d);
+    dimg.style.transform = `translate3d(${mx * (1 - d) * -16}px, ${my * (1 - d) * -10}px, 0) scale(${s})`;
+    const cf = map(p, .03, .26);
+    copy.style.opacity = 1 - cf;
+    copy.style.transform = `translate3d(0, ${-cf * 70}px, 0)`;
+    copy.style.visibility = cf > .98 ? 'hidden' : '';
+    cue.style.cssText = `left:${D.l + D.w / 2}px;top:${D.t + D.h - 54}px;opacity:${RM ? 0 : 1 - map(p, 0, .07)}`;
+    shade.style.opacity = map(d, .45, 1);
+    const eo = map(p, .64, .84);
+    endc.style.opacity = eo;
+    endc.style.transform = `translate3d(0, ${(1 - eo) * 40}px, 0)`;
+    endc.style.visibility = eo < .02 ? 'hidden' : 'visible';
+    // key tag: hangs on the door's edge, then moves to the corner of the open room
+    const k = ease(map(p, .08, .66));
+    const s0 = wide() ? .78 : .5, s1 = wide() ? .95 : .56;
+    const sc = lerp(s0, s1, k);
+    const sx = D.l - tagW * s0 * .18, sy0 = D.t + D.h * .38;
+    const ex = wide() ? vw - Math.max(vw * .09, 60) - tagW * s1 / 2 : vw - 16 - tagW * s1 / 2, ey = hh + (wide() ? vh * .07 : 18);
+    const x = lerp(sx, ex, k), y = lerp(sy0, ey, k);
+    tag.style.transform = `translate3d(${x - tagW / 2}px, ${y}px, 0) rotate(${ang}deg) scale(${sc})`;
+    tag.style.opacity = 1;
+  }
+
+  /* ---------- answers: big word + gentle parallax ---------- */
+  const answers = $('.answers'), bigword = $('.bigword');
+  const speedEls = $$('[data-speed]').map(el => ({ el, s: parseFloat(el.dataset.speed) || 0, top: 0, h: 0 }));
+  function layoutSpeed() { speedEls.forEach(o => { o.el.style.translate = ''; const r = o.el.getBoundingClientRect(); o.top = r.top + scrollY; o.h = r.height; }); }
+  function drawAnswers() {
+    const r = answers.getBoundingClientRect();
+    const t = clamp((vh - r.top) / (vh + r.height));
+    if (!RM) bigword.style.transform = `translate3d(${lerp(vw * .05, -bigword.scrollWidth * .42, t)}px, 0, 0)`;
+    if (!RM && wide()) speedEls.forEach(o => { const c = o.top + o.h / 2 - sy - vh / 2; o.el.style.translate = `0 ${(c * o.s).toFixed(1)}px`; });
+  }
+
+  /* ---------- scene 2: same room ---------- */
+  const same = $('.same'), sframe = $('.same-frame'), pins = $$('.pin', sframe), changes = $$('.changes li').slice(1), waitLi = $('.changes .wait');
+  function drawSame() {
+    const p = prog(same);
+    const w = ease(map(p, .08, .52));
+    sframe.style.setProperty('--w', w.toFixed(4));
+    sframe.style.setProperty('--wo', (Math.min(w * 25, 1) * Math.min((1 - w) * 25, 1)).toFixed(3));
+    let last = -1;
+    pins.forEach((pin, i) => { const on = p > .58 + i * .075; pin.classList.toggle('on', on); changes[i].classList.toggle('on', on); if (on) last = i; });
+    changes.forEach((li, i) => li.classList.toggle('cur', i === last));
+    pins.forEach((pin, i) => pin.classList.toggle('cur', i === last));
+    waitLi.classList.toggle('cur', last === -1);
+    waitLi.lastChild.textContent = w > .98 ? 'Here is what we added…' : 'Keep scrolling to compare';
+  }
+
+  /* ---------- scene 3: gallery sideways ---------- */
+  const gal = $('.gallery'), track = $('.gallery-track'), gItems = $$('.g-item', track);
+  let gMax = 0;
+  function layoutGallery() {
+    track.style.transform = '';
+    gMax = Math.max(0, track.scrollWidth - vw);
+    gal.style.height = (gMax + vh) + 'px';
+    gItems.forEach(it => { it._c = it.offsetLeft + it.offsetWidth / 2; it._img = $('img', it); });
+  }
+  function drawGallery() {
+    const p = prog(gal), x = map(p, .06, .97) * gMax;
+    track.style.transform = `translate3d(${-x}px, 0, 0)`;
+    if (!RM) gItems.forEach(it => { const c = (it._c - x - vw / 2) / vw; it._img.style.transform = `translate3d(${(c * -7).toFixed(2)}%, 0, 0)`; });
+  }
+
+  /* ---------- scene 4: steps ---------- */
+  const steps = $('.steps'), olist = $('.track', steps), lis = $$('li', olist), marker = $('.marker', steps), fill = $('.fill', steps);
+  let stepPos = [];
+  function layoutSteps() {
+    const horiz = wide() || getComputedStyle(olist).gridTemplateColumns.split(' ').length > 1;
+    stepPos = lis.map(li => { const n = $('.n', li); return horiz ? li.offsetLeft + n.offsetLeft : li.offsetTop + n.offsetTop; });
+    olist._h = horiz;
+  }
+  function drawSteps() {
+    const p = prog(steps);
+    const f = map(p, .06, .86) * (lis.length - 1);
+    const i0 = Math.floor(f), i1 = Math.min(i0 + 1, lis.length - 1), fr = f - i0;
+    const pos = lerp(stepPos[i0], stepPos[i1], fr);
+    const cur = Math.round(f);
+    lis.forEach((li, i) => li.classList.toggle('on', i <= cur));
+    if (olist._h) { marker.style.transform = `translate3d(${pos}px, 0, 0)`; fill.style.width = (pos + 22) + 'px'; fill.style.height = ''; }
+    else { marker.style.transform = `translate3d(0, ${pos}px, 0)`; fill.style.height = (pos + 22) + 'px'; fill.style.width = ''; }
+  }
+
+  /* ---------- mobile action bar ---------- */
+  const bar = $('#actionbar'), assess = $('#assess');
+  let formInView = false;
+  new IntersectionObserver(([e]) => { formInView = e.isIntersecting; }, { threshold: .12 }).observe(assess);
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .14, rootMargin: '0px 0px -6% 0px' });
+  $$('[data-reveal]').forEach(el => io.observe(el));
+
+  /* ---------- layout + loop ---------- */
+  function layout() {
+    vw = innerWidth; vh = innerHeight; hh = head.offsetHeight;
+    root.style.setProperty('--head', hh + 'px');
+    layoutDoor(); layoutGallery(); layoutSteps(); layoutSpeed();
+  }
+  let dirty = true;
+  addEventListener('scroll', () => { dirty = true; }, { passive: true });
+  addEventListener('resize', () => { layout(); dirty = true; });
+  if (!RM && matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { tmx = e.clientX / vw - .5; tmy = e.clientY / vh - .5; }, { passive: true });
+
+  function frameLoop() {
+    sy = scrollY;
+    vel = lerp(vel, sy - lastY, .25); lastY = sy;
+    mx = lerp(mx, tmx, .06); my = lerp(my, tmy, .06);
+    if (!RM) {
+      const target = -7 + clamp(vel * .5, -18, 18) + mx * 6;
+      angV += (target - ang) * .05; angV *= .9; ang += angV;
+    }
+    const moving = Math.abs(angV) > .01 || Math.abs(vel) > .05 || Math.abs(mx - tmx) > .001;
+    if (dirty || moving) {
+      if (visible(door)) drawDoor();
+      if (visible(answers)) drawAnswers();
+      if (visible(same)) drawSame();
+      if (visible(gal)) drawGallery();
+      if (visible(steps)) drawSteps();
+      const max = document.documentElement.scrollHeight - vh;
+      head.style.setProperty('--sp', max > 0 ? (sy / max).toFixed(4) : 0);
+      const pastHero = sy > door.offsetTop + (door.offsetHeight - vh) * .28;
+      bar.classList.toggle('show', pastHero && !formInView);
+      dirty = false;
+    }
+    requestAnimationFrame(frameLoop);
+  }
+  layout();
+  addEventListener('load', () => { layout(); dirty = true; });
+  if (document.fonts) document.fonts.ready.then(() => { layout(); dirty = true; });
+  requestAnimationFrame(frameLoop);
+
+  /* ---------- concept form: inline checks, then the sent state ---------- */
+  const form = $('#unit-form');
+  const ok = f => f.name === 'phone' ? (f.value.replace(/\D/g, '').length >= 10) : !!f.value.trim();
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    $$('[required]', form).forEach(f => { const good = ok(f); f.toggleAttribute('aria-invalid', !good); if (!good) { f.setAttribute('aria-invalid', 'true'); first = first || f; } });
+    if (first) { first.focus(); return; }
+    form.classList.add('is-sent');
+    $('.sent', form).focus();
+  });
+  $$('[required]', form).forEach(f => f.addEventListener('input', () => { if (f.hasAttribute('aria-invalid') && ok(f)) f.removeAttribute('aria-invalid'); }));
+
+  /* Language buttons: concept only, they just show the pressed state */
+  $$('.langs button').forEach(b => b.addEventListener('click', () => $$('.langs button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))));
+})();
+</script>
+</body>
+</html>
